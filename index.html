@@ -1,32 +1,318 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APEN — use case diagram &amp; interface design</title>
-<meta name="claude:search" content="Student deliverable for APEN, an AI voice reception agent that answers business calls 24/7. Shows a UML use case diagram with callers, the business owner and external systems, and a mock-up of the admin console with live call transcript, appointments, callback queue and a call simulator. Also called a use case diagram, UI mock-up or dashboard design.">
+<title>APEN — diagramme de cas d'utilisation et maquette</title>
+<meta name="description" content="Dossier sur APEN, agent vocal d'accueil téléphonique 24/7 : contexte, fonctionnement, diagramme de cas d'utilisation UML expliqué, scénario détaillé et maquette de l'interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;background:#F4F5F7;color:#16181D;font:16px/1.6 Inter,system-ui,sans-serif}
-  main{max-width:1200px;margin:0 auto;padding:40px 20px 64px}
-  h1{font-size:32px;margin:0 0 6px} h2{font-size:22px;margin:48px 0 8px}
-  p{color:#4B5563;margin:0 0 16px}
-  figure{margin:0;background:#fff;border:1px solid #E3E6EB;border-radius:14px;padding:12px;overflow-x:auto}
-  img{display:block;max-width:100%;height:auto;margin:0 auto}
-  a{color:#2F44C8;font-weight:600}
+  :root{--bg:#F4F5F7;--panel:#fff;--ink:#16181D;--muted:#4B5563;--line:#E3E6EB;--blue:#2F44C8;--blue-soft:#EEF1FF;--orange:#B4520B;--orange-soft:#FFF3E8;--green:#137A43;--green-soft:#E7F6EE}
+  *{box-sizing:border-box;min-width:0}
+  html{scroll-padding-top:72px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+  h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.15;margin:0}
+  header.hero{background:#12141A;color:#fff}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  .hero .wrap{padding-top:48px;padding-bottom:40px}
+  .hero h1{font-size:clamp(32px,5vw,48px)}
+  .hero p{color:#C9CDD6;max-width:760px;font-size:17px;margin:14px 0 0}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .hero .meta span{background:#232A45;color:#DDE3FF;border-radius:99px;padding:4px 12px;font-size:14px}
+  nav.toc{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+  nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:8px 12px;border-radius:8px}
+  nav.toc a:hover{background:var(--bg)}
+  section{padding:48px 0 8px}
+  section h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 22px;max-width:780px}
+  h3{font-size:20px;margin:30px 0 10px}
+  p{margin:0 0 14px;max-width:820px}
+  ul,ol{max-width:820px;padding-left:22px;margin:0 0 14px}
+  li{margin-bottom:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+  figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;overflow-x:auto}
+  figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+  figcaption{font-size:14px;color:var(--muted);padding:10px 6px 2px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .problem b{display:block;font-family:"Space Grotesk";font-size:18px;margin-bottom:4px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:s}
+  .flow div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+  .flow div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+  .flow b{display:block}
+  .flow span{font-size:14px;color:var(--muted)}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:clip;font-size:15px}
+  th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+  thead th{background:#FAFAFB;font-size:13px;color:var(--muted);font-weight:600}
+  tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+  tbody th{font-weight:600}
+  .chip{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+  .c-blue{background:var(--blue-soft);color:var(--blue)}
+  .c-orange{background:var(--orange-soft);color:var(--orange)}
+  .c-grey{background:#F1F2F4;color:var(--muted)}
+  .scenario dt{font-weight:700;margin-top:14px}
+  .scenario dd{margin:4px 0 0}
+  .zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:18px}
+  .zones .card h3{margin:0 0 8px;font-size:18px}
+  .zones .card p{margin:0;font-size:15px}
+  .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-size:13px;font-weight:700;margin-right:8px;vertical-align:2px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:600;border-radius:10px;padding:12px 18px;min-height:44px;margin:6px 0 20px}
+  .btn:hover{background:#2537A8}
+  .note{font-size:14px;color:var(--muted)}
+  code{background:#EEF0F3;border-radius:6px;padding:1px 6px;font-size:14px}
+  footer{margin-top:56px;background:#12141A;color:#A3A9B6;font-size:14px}
+  footer .wrap{padding-top:24px;padding-bottom:24px}
+  footer a{color:#DDE3FF}
+  @media(max-width:600px){
+    .stack thead{display:none}.stack tr{display:grid;padding-block:10px}
+    .stack td,.stack th{display:flow-root;border:0;padding:3px 14px}
+    .stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:600}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>APEN — 24/7 voice reception agent</h1>
-  <p>The agent answers business calls day and night: it books appointments, qualifies the caller's intent, transfers urgent calls to staff and sends callback summaries. Stack: Python, FastAPI, OpenAI Whisper + GPT, Vapi, Google Calendar API, SMTP.</p>
 
-  <h2>1. UML use case diagram</h2>
-  <p>Primary actors: the caller and the business owner. Secondary actors: the external systems the agent relies on.</p>
-  <figure><img src="use-case-diagram.svg" alt="UML use case diagram of APEN"></figure>
+<header class="hero">
+  <div class="wrap">
+    <h1>APEN — agent vocal d'accueil téléphonique 24/7</h1>
+    <p>Ce dossier présente la solution APEN : un agent d'intelligence artificielle qui répond au téléphone à la place de l'accueil, jour et nuit. Il comprend la demande de l'appelant, prend des rendez-vous, transfère les urgences et envoie des résumés de rappel. On y trouve le diagramme de cas d'utilisation UML de la solution, expliqué en détail, puis la maquette de son interface.</p>
+    <div class="meta"><span>Diagramme de cas d'utilisation UML</span><span>Scénario détaillé</span><span>Maquette de l'interface</span></div>
+  </div>
+</header>
 
-  <h2>2. Interface design — APEN Console</h2>
-  <p>The back-office used by the business: live call with transcript and detected intent, today's appointments, callback queue with AI summaries, routing rules and a call simulator. <a href="interface.html">Open the interactive version</a> (try "Simulate a call").</p>
-  <figure><a href="interface.html"><img src="images/interface.png" alt="APEN Console interface design"></a></figure>
+<nav class="toc" aria-label="Sommaire">
+  <div class="wrap">
+    <a href="#contexte">1. Contexte</a>
+    <a href="#fonctionnement">2. Fonctionnement</a>
+    <a href="#diagramme">3. Diagramme UML</a>
+    <a href="#scenario">4. Scénario détaillé</a>
+    <a href="#maquette">5. Maquette</a>
+    <a href="#technos">6. Technologies</a>
+    <a href="#limites">7. Limites et évolutions</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- 1 -->
+  <section id="contexte">
+    <h2>1. Contexte et objectif</h2>
+    <p class="lead">Pour un cabinet médical, une agence ou un commerce, chaque appel manqué est un client ou un rendez-vous perdu. APEN automatise le premier niveau de l'accueil téléphonique.</p>
+    <div class="grid2">
+      <div class="card problem"><b>Le problème</b>L'accueil ne peut pas répondre à tous les appels : pendant les heures de pointe, la pause de midi, le soir et le week-end, le téléphone sonne dans le vide. Le personnel perd aussi beaucoup de temps sur des demandes simples et répétitives (horaires, prise de rendez-vous, demande de rappel).</div>
+      <div class="card problem"><b>La solution proposée</b>Un agent vocal IA disponible 24 h/24 et 7 j/7 qui décroche, comprend ce que veut l'appelant, et agit : il répond aux questions, réserve un créneau dans l'agenda, transfère les urgences à une personne, ou enregistre une demande de rappel avec un résumé envoyé par e-mail.</div>
+    </div>
+    <h3>Objectifs de la solution</h3>
+    <ul>
+      <li><b>Ne plus manquer d'appels</b>, y compris en dehors des horaires d'ouverture.</li>
+      <li><b>Prendre des rendez-vous automatiquement</b>, directement dans l'agenda du professionnel.</li>
+      <li><b>Qualifier l'intention</b> de chaque appel (rendez-vous, information, rappel, urgence) pour l'orienter vers la bonne action.</li>
+      <li><b>Transférer intelligemment</b> les appels urgents ou complexes vers un humain.</li>
+      <li><b>Produire des résumés de rappel structurés</b>, pour que l'équipe sache qui rappeler et pourquoi, sans réécouter l'appel.</li>
+    </ul>
+  </section>
+
+  <!-- 2 -->
+  <section id="fonctionnement">
+    <h2>2. Comment fonctionne APEN</h2>
+    <p class="lead">Chaque appel suit le même circuit, du décroché jusqu'à l'action. Les règles métier (quoi faire pour chaque type de demande) sont séparées du modèle d'IA, ce qui rend le système prévisible et facile à modifier.</p>
+    <div class="flow">
+      <div><b>Appel entrant</b><span>Le client appelle le numéro de l'entreprise. La plateforme de téléphonie Vapi décroche et transmet l'audio à APEN (webhook).</span></div>
+      <div><b>Transcription</b><span>OpenAI Whisper transforme la voix de l'appelant en texte (speech-to-text).</span></div>
+      <div><b>Détection de l'intention</b><span>Des règles YAML (mots-clés) reconnaissent la demande. Si aucune règle ne correspond, le modèle GPT classe la demande (repli LLM).</span></div>
+      <div><b>Action</b><span>Selon l'intention : réponse, réservation dans Google Calendar, transfert vers l'accueil, ou création d'un rappel.</span></div>
+      <div><b>Notification</b><span>Confirmation au client, et résumé de l'appel envoyé à l'entreprise par e-mail (SMTP).</span></div>
+      <div><b>Suivi</b><span>Tout apparaît dans la console : appels, transcriptions, rendez-vous et rappels à traiter.</span></div>
+    </div>
+    <h3>Pourquoi « règles d'abord, IA ensuite » ?</h3>
+    <p>Les demandes fréquentes (prendre rendez-vous, demander à parler à quelqu'un) sont reconnues par des règles simples écrites dans un fichier YAML : c'est rapide, gratuit et le résultat est toujours le même. Le modèle de langage (GPT) n'intervient que pour les demandes que les règles ne savent pas classer. On réduit ainsi le coût et la latence, et on garde le contrôle sur le comportement de l'agent.</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="diagramme">
+    <h2>3. Diagramme de cas d'utilisation UML</h2>
+    <p class="lead">Le diagramme de cas d'utilisation montre <b>qui</b> utilise le système (les acteurs) et <b>ce qu'ils peuvent faire</b> avec lui (les cas d'utilisation). Il décrit le besoin fonctionnel, sans entrer dans la technique.</p>
+    <figure>
+      <img src="use-case-diagram.svg" alt="Diagramme de cas d'utilisation UML d'APEN : l'appelant et le gérant à gauche, le système APEN au centre avec ses cas d'utilisation, les systèmes externes à droite">
+      <figcaption>Figure 1 — Diagramme de cas d'utilisation d'APEN (les libellés sont en anglais, comme l'interface du produit).</figcaption>
+    </figure>
+
+    <h3>3.1 Comment lire le diagramme</h3>
+    <ul>
+      <li><b>Le grand rectangle</b> représente la frontière du système « APEN Voice Agent » : tout ce qui est à l'intérieur est réalisé par APEN, tout ce qui est à l'extérieur interagit avec lui.</li>
+      <li><b>Les bonshommes</b> sont les <b>acteurs principaux</b> : des personnes qui utilisent le système pour atteindre un objectif.</li>
+      <li><b>Les rectangles « «system» » à droite</b> sont les <b>acteurs secondaires</b> : des systèmes externes que APEN sollicite pour accomplir son travail.</li>
+      <li><b>Les ellipses</b> sont les <b>cas d'utilisation</b> : un service rendu par le système, formulé avec un verbe à l'infinitif.</li>
+      <li><b>Les traits pleins</b> sont des <b>associations</b> : ils relient un acteur aux cas d'utilisation auxquels il participe.</li>
+      <li><b>Les flèches en pointillés «include»</b> indiquent qu'un cas d'utilisation <b>contient obligatoirement</b> un autre : à chaque fois que le cas de base a lieu, le cas inclus est exécuté. Par exemple, « Book an appointment » inclut toujours « Check calendar availability ».</li>
+    </ul>
+
+    <h3>3.2 Les acteurs</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th scope="col" style="width:24%">Acteur</th><th scope="col" style="width:16%">Type</th><th scope="col">Rôle dans le système</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Caller (appelant)</th><td data-l="Type"><span class="chip c-blue">Principal</span></td><td data-l="Rôle">Le client ou patient qui appelle l'entreprise. Il déclenche les cas d'utilisation côté téléphone : appeler, demander une information, prendre rendez-vous, demander un rappel ou parler à quelqu'un.</td></tr>
+        <tr><th scope="row">Business owner (gérant / réceptionniste)</th><td data-l="Type"><span class="chip c-orange">Principal</span></td><td data-l="Rôle">Le professionnel qui utilise la console APEN. Il configure l'agent, consulte les appels, traite les rappels et teste le fonctionnement.</td></tr>
+        <tr><th scope="row">OpenAI Whisper</th><td data-l="Type"><span class="chip c-grey">Secondaire</span></td><td data-l="Rôle">Service de reconnaissance vocale : convertit la voix de l'appelant en texte.</td></tr>
+        <tr><th scope="row">OpenAI GPT</th><td data-l="Type"><span class="chip c-grey">Secondaire</span></td><td data-l="Rôle">Modèle de langage utilisé pour classer les demandes que les règles YAML ne reconnaissent pas, et pour rédiger les résumés.</td></tr>
+        <tr><th scope="row">Google Calendar API</th><td data-l="Type"><span class="chip c-grey">Secondaire</span></td><td data-l="Rôle">Agenda de l'entreprise : APEN y lit les créneaux libres et y enregistre les rendez-vous.</td></tr>
+        <tr><th scope="row">SMTP email server</th><td data-l="Type"><span class="chip c-grey">Secondaire</span></td><td data-l="Rôle">Serveur d'e-mail qui envoie les résumés de rappel et les confirmations.</td></tr>
+        <tr><th scope="row">Vapi (telephony)</th><td data-l="Type"><span class="chip c-grey">Secondaire</span></td><td data-l="Rôle">Plateforme de téléphonie : reçoit les appels, fait parler l'agent et transfère l'appel vers un humain si besoin.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>3.3 Les cas d'utilisation de l'appelant</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th scope="col" style="width:26%">Cas d'utilisation</th><th scope="col" style="width:26%">Inclut («include»)</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Call the business 24/7<br><span class="note">Appeler l'entreprise</span></th><td data-l="Inclut">Transcribe speech</td><td data-l="Description">L'appelant joint l'entreprise à toute heure ; l'agent décroche et l'accueille. Pour comprendre ce qu'il dit, sa voix est toujours transcrite en texte.</td></tr>
+        <tr><th scope="row">Ask for information<br><span class="note">Demander une information</span></th><td data-l="Inclut">Detect &amp; qualify intent</td><td data-l="Description">L'appelant pose une question (horaires, adresse, tarifs). L'agent identifie la nature de la demande avant de répondre.</td></tr>
+        <tr><th scope="row">Book an appointment<br><span class="note">Prendre un rendez-vous</span></th><td data-l="Inclut">Check calendar availability</td><td data-l="Description">L'appelant veut un rendez-vous. L'agent consulte l'agenda, propose des créneaux libres et réserve celui choisi.</td></tr>
+        <tr><th scope="row">Request a callback<br><span class="note">Demander à être rappelé</span></th><td data-l="Inclut">Send callback summary</td><td data-l="Description">L'appelant souhaite être rappelé. L'agent enregistre la demande et envoie à l'entreprise un résumé (qui, pourquoi, quand rappeler).</td></tr>
+        <tr><th scope="row">Ask to speak to staff<br><span class="note">Parler à une personne</span></th><td data-l="Inclut">Transfer the call</td><td data-l="Description">Pour une urgence ou une demande complexe, l'appel est transféré vers l'accueil ou la bonne personne.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>3.4 Les cas d'utilisation du gérant (console)</h3>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th scope="col" style="width:30%">Cas d'utilisation</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Configure intents &amp; routing<br><span class="note">Configurer les intentions et le routage</span></th><td data-l="Description">Définir les types de demandes que l'agent reconnaît (mots-clés) et l'action associée à chacune : proposer des créneaux, transférer, créer un rappel.</td></tr>
+        <tr><th scope="row">Review calls &amp; transcripts<br><span class="note">Consulter les appels</span></th><td data-l="Description">Voir la liste des appels, écouter ou lire leur transcription et l'intention détectée, suivre un appel en direct.</td></tr>
+        <tr><th scope="row">Manage callbacks &amp; appointments<br><span class="note">Gérer rappels et rendez-vous</span></th><td data-l="Description">Traiter la file des rappels à faire (avec leur résumé IA) et consulter les rendez-vous pris par l'agent.</td></tr>
+        <tr><th scope="row">Run a simulated test call<br><span class="note">Simuler un appel</span></th><td data-l="Description">Tester l'agent en tapant une phrase ou en envoyant un enregistrement audio, pour vérifier quelle intention est détectée et quelle action est déclenchée.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>3.5 Choix de modélisation</h3>
+    <ul>
+      <li>Les traitements techniques (transcription, détection d'intention…) sont modélisés comme des <b>cas inclus</b> : l'appelant ne les demande pas directement, mais ils ont lieu à chaque fois.</li>
+      <li>Les services d'OpenAI, Google, Vapi et SMTP sont des <b>acteurs secondaires</b> placés hors du système : APEN les utilise mais ne les réalise pas lui-même.</li>
+      <li>Les couleurs séparent les deux usages : <b>bleu</b> pour le service téléphonique rendu aux appelants, <b>orange</b> pour la gestion par l'entreprise.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section id="scenario">
+    <h2>4. Scénario détaillé : « Prendre un rendez-vous »</h2>
+    <p class="lead">La description textuelle complète le diagramme : elle détaille le déroulement d'un cas d'utilisation, étape par étape. Voici celle du cas le plus important.</p>
+    <div class="card">
+      <dl class="scenario">
+        <dt>Acteur principal</dt><dd>Caller (l'appelant).</dd>
+        <dt>Acteurs secondaires</dt><dd>Vapi, OpenAI Whisper, OpenAI GPT (si besoin), Google Calendar API, serveur SMTP.</dd>
+        <dt>Objectif</dt><dd>Obtenir un rendez-vous sans attendre qu'une personne réponde.</dd>
+        <dt>Préconditions</dt><dd>L'agent est en ligne ; l'agenda de l'entreprise est connecté ; l'intention « book_appointment » est configurée.</dd>
+        <dt>Scénario nominal</dt>
+        <dd><ol>
+          <li>L'appelant compose le numéro de l'entreprise ; Vapi décroche et l'agent salue l'appelant.</li>
+          <li>L'appelant exprime sa demande (« Je voudrais un rendez-vous mardi après-midi »).</li>
+          <li>Whisper transcrit la phrase en texte.</li>
+          <li>Les règles YAML reconnaissent l'intention <code>book_appointment</code>.</li>
+          <li>APEN interroge Google Calendar et récupère les créneaux libres correspondants.</li>
+          <li>L'agent propose deux créneaux ; l'appelant en choisit un.</li>
+          <li>APEN enregistre le rendez-vous dans l'agenda.</li>
+          <li>L'agent confirme oralement ; une confirmation est envoyée par e-mail.</li>
+          <li>Le rendez-vous apparaît dans la console avec l'étiquette « Booked by agent ».</li>
+        </ol></dd>
+        <dt>Scénarios alternatifs</dt>
+        <dd><ul>
+          <li><b>4a.</b> Aucune règle ne reconnaît la demande : GPT classe la demande (repli LLM), puis le scénario reprend à l'étape 5.</li>
+          <li><b>6a.</b> Aucun créneau ne convient : l'agent propose un rappel ; on passe au cas « Request a callback ».</li>
+          <li><b>2a.</b> L'appelant signale une urgence : l'appel est transféré à l'accueil (cas « Ask to speak to staff »).</li>
+        </ul></dd>
+        <dt>Postconditions</dt><dd>Le rendez-vous est enregistré dans l'agenda, l'appel et sa transcription sont visibles dans la console.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="maquette">
+    <h2>5. Maquette de l'interface : la console APEN</h2>
+    <p class="lead">La console est l'outil du gérant ou de la réceptionniste. Elle réalise les cas d'utilisation « back-office » du diagramme : suivre les appels, gérer les rendez-vous et les rappels, configurer et tester l'agent. L'exemple utilisé est un cabinet dentaire ; les données affichées sont fictives.</p>
+    <a class="btn" href="interface.html">Ouvrir la maquette interactive</a>
+    <figure>
+      <a href="interface.html"><img src="images/interface.png" alt="Maquette de la console APEN : menu à gauche, indicateurs, appel en direct, rendez-vous du jour, file de rappels, intentions et simulateur d'appel"></a>
+      <figcaption>Figure 2 — Écran d'accueil de la console APEN. Cliquez sur l'image pour ouvrir la version interactive.</figcaption>
+    </figure>
+
+    <h3>Les zones de l'écran</h3>
+    <div class="zones">
+      <div class="card"><h3><span class="num">1</span>Menu de navigation</h3><p>À gauche, l'accès à chaque fonction : vue d'ensemble, appels en direct, historique et transcriptions, rappels (avec le nombre en attente), agenda, intentions et routage, test d'appel, voix et langue.</p></div>
+      <div class="card"><h3><span class="num">2</span>En-tête et état de l'agent</h3><p>Le badge vert « Agent online · API OK » indique que l'agent répond. On peut changer la langue (EN/FR) et lancer une simulation d'appel.</p></div>
+      <div class="card"><h3><span class="num">3</span>Indicateurs du jour</h3><p>Appels traités, rendez-vous pris par l'agent, rappels à faire, appels transférés et durée moyenne : le gérant voit en un coup d'œil ce que l'agent a fait pour lui.</p></div>
+      <div class="card"><h3><span class="num">4</span>Appel en direct</h3><p>La conversation en cours, transcrite en temps réel, avec l'intention détectée, le niveau de confiance et la prochaine action. Le personnel peut reprendre l'appel ou couper l'agent à tout moment.</p></div>
+      <div class="card"><h3><span class="num">5</span>Rendez-vous du jour</h3><p>Le planning de la journée. Une étiquette distingue les rendez-vous pris par l'agent, par l'accueil, ou transférés.</p></div>
+      <div class="card"><h3><span class="num">6</span>File de rappels</h3><p>Les personnes à rappeler, avec le résumé rédigé par l'IA, l'intention et le statut. Le bouton « Call back » lance le rappel.</p></div>
+      <div class="card"><h3><span class="num">7</span>Intentions et routage</h3><p>La répartition des appels par intention, et un aperçu des règles YAML : mots-clés reconnus et action associée, avec GPT en repli.</p></div>
+      <div class="card"><h3><span class="num">8</span>Simulateur d'appel</h3><p>On tape ce que dirait un appelant et on clique sur « Run » : la maquette affiche l'intention détectée et l'action de l'agent. Essayez par exemple « I have a lot of pain, it's urgent ».</p></div>
+    </div>
+
+    <h3>Choix de conception</h3>
+    <ul>
+      <li><b>Tout sur un écran</b> : l'essentiel de la journée est visible sans changer de page, car la réceptionniste travaille souvent au téléphone en même temps.</li>
+      <li><b>L'humain garde la main</b> : on peut reprendre un appel en direct, et chaque action de l'agent est tracée (transcription, intention, confiance).</li>
+      <li><b>Couleurs porteuses de sens</b> : bleu pour ce que fait l'agent, orange pour ce qui attend une action humaine, vert pour ce qui est terminé.</li>
+      <li><b>Accessibilité</b> : contrastes de texte suffisants, boutons d'au moins 44 px, vrais boutons et liens utilisables au clavier, mise en page qui s'adapte au mobile.</li>
+    </ul>
+  </section>
+
+  <!-- 6 -->
+  <section id="technos">
+    <h2>6. Technologies</h2>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th scope="col" style="width:30%">Brique</th><th scope="col">Rôle</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Python + FastAPI</th><td data-l="Rôle">Back-end et API REST : reçoit les webhooks de Vapi, applique les règles et appelle les autres services.</td></tr>
+        <tr><th scope="row">Vapi</th><td data-l="Rôle">Téléphonie et voix de l'agent : décroche, parle, transfère.</td></tr>
+        <tr><th scope="row">OpenAI Whisper</th><td data-l="Rôle">Transcription de la parole en texte.</td></tr>
+        <tr><th scope="row">OpenAI GPT</th><td data-l="Rôle">Classement des demandes non reconnues et rédaction des résumés.</td></tr>
+        <tr><th scope="row">Règles YAML</th><td data-l="Rôle">Configuration des intentions et des actions, séparée du code et du modèle.</td></tr>
+        <tr><th scope="row">Google Calendar API</th><td data-l="Rôle">Lecture des disponibilités et création des rendez-vous.</td></tr>
+        <tr><th scope="row">SMTP</th><td data-l="Rôle">Envoi des résumés et confirmations par e-mail.</td></tr>
+        <tr><th scope="row">Docker, Render</th><td data-l="Rôle">Conteneurisation et hébergement du back-end dans le cloud.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="limites">
+    <h2>7. Limites et évolutions possibles</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3 style="margin-top:0">Limites</h3>
+        <ul>
+          <li>La qualité dépend de la transcription : bruit, accents ou mauvaise ligne peuvent fausser l'intention détectée.</li>
+          <li>Les données vocales sont personnelles (voire de santé) : il faut respecter le RGPD (information de l'appelant, durée de conservation, hébergement).</li>
+          <li>Les demandes très complexes ou émotionnelles doivent rester gérées par un humain.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Évolutions</h3>
+        <ul>
+          <li>Rappels de rendez-vous automatiques par SMS la veille.</li>
+          <li>Annulation et déplacement de rendez-vous directement par téléphone.</li>
+          <li>Tableau de bord statistique sur la semaine ou le mois.</li>
+          <li>Prise en charge de plusieurs langues dans la même conversation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
 </main>
+
+<footer>
+  <div class="wrap">Dossier réalisé par Chaimaa Tahiri — solution APEN (agent vocal d'accueil 24/7). Fichiers sources : <a href="https://github.com/chaimaaatahiri1-123/apen-voice-agent">github.com/chaimaaatahiri1-123/apen-voice-agent</a></div>
+</footer>
+
 </body>
 </html>
