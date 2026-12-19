@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEN — use case diagram &amp; interface design</title>
+<meta name="claude:search" content="Student deliverable for APEN, an AI voice reception agent that answers business calls 24/7. Shows a UML use case diagram with callers, the business owner and external systems, and a mock-up of the admin console with live call transcript, appointments, callback queue and a call simulator. Also called a use case diagram, UI mock-up or dashboard design.">
+<style>
+  body{margin:0;background:#F4F5F7;color:#16181D;font:16px/1.6 Inter,system-ui,sans-serif}
+  main{max-width:1200px;margin:0 auto;padding:40px 20px 64px}
+  h1{font-size:32px;margin:0 0 6px} h2{font-size:22px;margin:48px 0 8px}
+  p{color:#4B5563;margin:0 0 16px}
+  figure{margin:0;background:#fff;border:1px solid #E3E6EB;border-radius:14px;padding:12px;overflow-x:auto}
+  img{display:block;max-width:100%;height:auto;margin:0 auto}
+  a{color:#2F44C8;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>APEN — 24/7 voice reception agent</h1>
+  <p>The agent answers business calls day and night: it books appointments, qualifies the caller's intent, transfers urgent calls to staff and sends callback summaries. Stack: Python, FastAPI, OpenAI Whisper + GPT, Vapi, Google Calendar API, SMTP.</p>
+
+  <h2>1. UML use case diagram</h2>
+  <p>Primary actors: the caller and the business owner. Secondary actors: the external systems the agent relies on.</p>
+  <figure><img src="use-case-diagram.svg" alt="UML use case diagram of APEN"></figure>
+
+  <h2>2. Interface design — APEN Console</h2>
+  <p>The back-office used by the business: live call with transcript and detected intent, today's appointments, callback queue with AI summaries, routing rules and a call simulator. <a href="interface.html">Open the interactive version</a> (try "Simulate a call").</p>
+  <figure><a href="interface.html"><img src="images/interface.png" alt="APEN Console interface design"></a></figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1060" width="1500" height="1060" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="UML use case diagram of APEN, the 24/7 voice reception agent">
+  <defs>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M1 1 L11 6 L1 11" fill="none" stroke="#2F44C8" stroke-width="1.6"/>
+    </marker>
+    <g id="actor" fill="none" stroke="#16181D" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="0" cy="-46" r="14" fill="#fff"/>
+      <line x1="0" y1="-32" x2="0" y2="8"/>
+      <line x1="-24" y1="-18" x2="24" y2="-18"/>
+      <line x1="0" y1="8" x2="-20" y2="40"/>
+      <line x1="0" y1="8" x2="20" y2="40"/>
+    </g>
+  </defs>
+
+  <rect width="1500" height="1060" fill="#F7F7F5"/>
+
+  <!-- Title -->
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#16181D">APEN — UML use case diagram</text>
+  <text x="40" y="80" font-size="15" fill="#4B5563">24/7 voice reception agent: appointment booking, intent qualification, smart routing and callback summaries</text>
+
+  <!-- System boundary -->
+  <rect x="250" y="110" width="880" height="910" rx="18" fill="#FFFFFF" stroke="#16181D" stroke-width="2"/>
+  <text x="274" y="142" font-size="17" font-weight="700" fill="#16181D">«system» APEN Voice Agent</text>
+
+  <!-- Section labels inside the boundary -->
+  <text x="340" y="182" font-size="12" font-weight="600" fill="#2F44C8" letter-spacing="1">CALLER SERVICES</text>
+  <text x="760" y="182" font-size="12" font-weight="600" fill="#2F44C8" letter-spacing="1">INCLUDED BEHAVIOUR</text>
+  <text x="340" y="658" font-size="12" font-weight="600" fill="#C2570C" letter-spacing="1">BACK-OFFICE (CONSOLE)</text>
+
+  <!-- ===== Associations: Caller ===== -->
+  <g stroke="#16181D" stroke-width="1.6">
+    <line x1="150" y1="360" x2="330" y2="230"/>
+    <line x1="150" y1="360" x2="330" y2="315"/>
+    <line x1="150" y1="360" x2="330" y2="400"/>
+    <line x1="150" y1="360" x2="330" y2="485"/>
+    <line x1="150" y1="360" x2="330" y2="570"/>
+  </g>
+  <!-- ===== Associations: Business owner ===== -->
+  <g stroke="#16181D" stroke-width="1.6">
+    <line x1="150" y1="840" x2="330" y2="710"/>
+    <line x1="150" y1="840" x2="330" y2="795"/>
+    <line x1="150" y1="840" x2="330" y2="880"/>
+    <line x1="150" y1="840" x2="330" y2="965"/>
+  </g>
+  <!-- ===== Associations: external systems ===== -->
+  <g stroke="#16181D" stroke-width="1.6">
+    <line x1="1060" y1="230" x2="1250" y2="230"/>
+    <line x1="1060" y1="315" x2="1250" y2="315"/>
+    <line x1="1060" y1="400" x2="1250" y2="400"/>
+    <line x1="1060" y1="485" x2="1250" y2="485"/>
+    <line x1="1060" y1="570" x2="1250" y2="570"/>
+  </g>
+
+  <!-- ===== «include» relations ===== -->
+  <g stroke="#2F44C8" stroke-width="1.6" stroke-dasharray="7 5" fill="none" marker-end="url(#open)">
+    <line x1="630" y1="230" x2="738" y2="230"/>
+    <line x1="630" y1="315" x2="738" y2="315"/>
+    <line x1="630" y1="400" x2="738" y2="400"/>
+    <line x1="630" y1="485" x2="738" y2="485"/>
+    <line x1="630" y1="570" x2="738" y2="570"/>
+  </g>
+  <g font-size="12" fill="#2F44C8" text-anchor="middle" font-style="italic">
+    <text x="684" y="222">«include»</text>
+    <text x="684" y="307">«include»</text>
+    <text x="684" y="392">«include»</text>
+    <text x="684" y="477">«include»</text>
+    <text x="684" y="562">«include»</text>
+  </g>
+
+
+  <!-- ===== Caller use cases ===== -->
+  <g font-size="15" fill="#16181D" text-anchor="middle">
+    <g><ellipse cx="480" cy="230" rx="150" ry="34" fill="#fff" stroke="#2F44C8" stroke-width="2"/><text x="480" y="235">Call the business 24/7</text></g>
+    <g><ellipse cx="480" cy="315" rx="150" ry="34" fill="#fff" stroke="#2F44C8" stroke-width="2"/><text x="480" y="320">Ask for information</text></g>
+    <g><ellipse cx="480" cy="400" rx="150" ry="34" fill="#fff" stroke="#2F44C8" stroke-width="2"/><text x="480" y="405">Book an appointment</text></g>
+    <g><ellipse cx="480" cy="485" rx="150" ry="34" fill="#fff" stroke="#2F44C8" stroke-width="2"/><text x="480" y="490">Request a callback</text></g>
+    <g><ellipse cx="480" cy="570" rx="150" ry="34" fill="#fff" stroke="#2F44C8" stroke-width="2"/><text x="480" y="575">Ask to speak to staff</text></g>
+  </g>
+
+  <!-- ===== Included use cases ===== -->
+  <g font-size="15" fill="#16181D" text-anchor="middle">
+    <g><ellipse cx="900" cy="230" rx="160" ry="34" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/><text x="900" y="235">Transcribe speech</text></g>
+    <g><ellipse cx="900" cy="315" rx="160" ry="34" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/><text x="900" y="320">Detect &amp; qualify intent</text></g>
+    <g><ellipse cx="900" cy="400" rx="160" ry="34" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/><text x="900" y="405">Check calendar availability</text></g>
+    <g><ellipse cx="900" cy="485" rx="160" ry="34" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/><text x="900" y="490">Send callback summary</text></g>
+    <g><ellipse cx="900" cy="570" rx="160" ry="34" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/><text x="900" y="575">Transfer the call</text></g>
+  </g>
+
+  <!-- ===== Back-office use cases ===== -->
+  <g font-size="15" fill="#16181D" text-anchor="middle">
+    <g><ellipse cx="480" cy="710" rx="150" ry="34" fill="#FFF7F0" stroke="#C2570C" stroke-width="2"/><text x="480" y="715">Configure intents &amp; routing</text></g>
+    <g><ellipse cx="480" cy="795" rx="150" ry="34" fill="#FFF7F0" stroke="#C2570C" stroke-width="2"/><text x="480" y="800">Review calls &amp; transcripts</text></g>
+    <g><ellipse cx="480" cy="880" rx="150" ry="34" fill="#FFF7F0" stroke="#C2570C" stroke-width="2"/><text x="480" y="878">Manage callbacks</text><text x="480" y="896">&amp; appointments</text></g>
+    <g><ellipse cx="480" cy="965" rx="150" ry="34" fill="#FFF7F0" stroke="#C2570C" stroke-width="2"/><text x="480" y="970">Run a simulated test call</text></g>
+  </g>
+
+
+  <!-- Legend -->
+  <g font-size="13" fill="#16181D">
+    <rect x="720" y="680" width="370" height="300" rx="12" fill="#F7F7F5" stroke="#D1D5DB"/>
+    <text x="744" y="712" font-weight="700" font-size="14">Legend</text>
+    <g transform="translate(756,760) scale(0.32)"><use href="#actor"/></g>
+    <text x="784" y="752">Actor (person or external system)</text>
+    <ellipse cx="770" cy="788" rx="26" ry="11" fill="#fff" stroke="#2F44C8" stroke-width="2"/>
+    <text x="808" y="793">Use case used by callers</text>
+    <ellipse cx="770" cy="822" rx="26" ry="11" fill="#EEF1FF" stroke="#2F44C8" stroke-width="2"/>
+    <text x="808" y="827">Included use case (always runs)</text>
+    <ellipse cx="770" cy="856" rx="26" ry="11" fill="#FFF7F0" stroke="#C2570C" stroke-width="2"/>
+    <text x="808" y="861">Back-office use case</text>
+    <line x1="744" y1="890" x2="796" y2="890" stroke="#16181D" stroke-width="1.6"/>
+    <text x="808" y="895">Association</text>
+    <line x1="744" y1="922" x2="794" y2="922" stroke="#2F44C8" stroke-width="1.6" stroke-dasharray="7 5" marker-end="url(#open)"/>
+    <text x="808" y="927">«include» (base → included)</text>
+    <text x="744" y="960" fill="#4B5563" font-size="12">Intent routing: YAML rules first, LLM fallback</text>
+  </g>
+
+  <!-- ===== Actors ===== -->
+  <g transform="translate(120,360)"><use href="#actor"/></g>
+  <text x="120" y="430" font-size="15" font-weight="600" text-anchor="middle" fill="#16181D">Caller</text>
+  <text x="120" y="448" font-size="12" text-anchor="middle" fill="#4B5563">(customer / patient)</text>
+
+  <g transform="translate(120,840)"><use href="#actor"/></g>
+  <text x="120" y="910" font-size="15" font-weight="600" text-anchor="middle" fill="#16181D">Business owner</text>
+  <text x="120" y="928" font-size="12" text-anchor="middle" fill="#4B5563">(receptionist / admin)</text>
+
+  <!-- External systems (secondary actors) -->
+  <text x="1250" y="182" font-size="12" font-weight="600" fill="#4B5563" letter-spacing="1">EXTERNAL SYSTEMS</text>
+  <g font-size="14" text-anchor="middle" fill="#16181D">
+    <g><rect x="1250" y="202" width="210" height="56" rx="8" fill="#fff" stroke="#4B5563" stroke-width="1.6"/><text x="1355" y="224" font-size="11" fill="#4B5563">«system»</text><text x="1355" y="244" font-weight="600">OpenAI Whisper (STT)</text></g>
+    <g><rect x="1250" y="287" width="210" height="56" rx="8" fill="#fff" stroke="#4B5563" stroke-width="1.6"/><text x="1355" y="309" font-size="11" fill="#4B5563">«system»</text><text x="1355" y="329" font-weight="600">OpenAI GPT (LLM)</text></g>
+    <g><rect x="1250" y="372" width="210" height="56" rx="8" fill="#fff" stroke="#4B5563" stroke-width="1.6"/><text x="1355" y="394" font-size="11" fill="#4B5563">«system»</text><text x="1355" y="414" font-weight="600">Google Calendar API</text></g>
+    <g><rect x="1250" y="457" width="210" height="56" rx="8" fill="#fff" stroke="#4B5563" stroke-width="1.6"/><text x="1355" y="479" font-size="11" fill="#4B5563">«system»</text><text x="1355" y="499" font-weight="600">SMTP email server</text></g>
+    <g><rect x="1250" y="542" width="210" height="56" rx="8" fill="#fff" stroke="#4B5563" stroke-width="1.6"/><text x="1355" y="564" font-size="11" fill="#4B5563">«system»</text><text x="1355" y="584" font-weight="600">Vapi (telephony)</text></g>
+  </g>
+</svg>

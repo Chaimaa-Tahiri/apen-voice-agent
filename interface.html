@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEN Console — interface design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F5F7; --panel:#FFFFFF; --ink:#16181D; --muted:#5B6270; --line:#E3E6EB;
+    --blue:#2F44C8; --blue-soft:#EEF1FF; --orange:#B4520B; --orange-soft:#FFF3E8;
+    --green:#137A43; --green-soft:#E7F6EE; --red:#B42318; --red-soft:#FDECEA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+  h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;margin:0}
+  button,input,select{font:inherit}
+  .app{display:flex;flex-wrap:wrap;min-height:100vh}
+  /* Sidebar */
+  .side{flex:1 1 230px;max-width:250px;background:#12141A;color:#E7E9EE;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk";font-size:20px;font-weight:700}
+  .brand .dot{width:30px;height:30px;border-radius:9px;background:var(--blue);display:grid;place-items:center}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:10px;color:#C9CDD6;text-decoration:none;padding:10px 12px;border-radius:8px;min-height:44px}
+  .nav a:hover{background:#1E2230;color:#fff}
+  .nav a.active{background:#232A45;color:#fff;font-weight:600}
+  .nav svg{width:18px;height:18px;flex:none}
+  .nav .count{margin-left:auto;background:var(--orange);color:#fff;font-size:12px;font-weight:600;border-radius:99px;padding:1px 8px}
+  .side .foot{margin-top:auto;font-size:13px;color:#A3A9B6;border-top:1px solid #2A2F3C;padding-top:14px}
+  /* Main */
+  .main{flex:999 1 560px;min-width:0;padding:24px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:22px}
+  .top{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+  .top h1{font-size:28px}
+  .top .sub{color:var(--muted);font-size:14px}
+  .top .actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600}
+  .pill.ok{background:var(--green-soft);color:var(--green)}
+  .pill.ok::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .btn.primary:hover{background:#2537A8}
+  .btn:hover{border-color:#C4C9D2}
+  select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;background:#fff}
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .kpi .label{font-size:13px;color:var(--muted);font-weight:500}
+  .kpi .value{font-family:"Space Grotesk";font-size:30px;font-weight:700;margin-top:4px}
+  .kpi .delta{font-size:13px;color:var(--muted)}
+  /* Panels */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+  .panel-h{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .panel-h h2{font-size:18px}
+  .panel-h .more{margin-left:auto;font-size:14px;color:var(--blue);font-weight:600;text-decoration:none}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--red);background:var(--red-soft);padding:3px 10px;border-radius:99px;letter-spacing:.5px}
+  .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  @media (prefers-reduced-motion: reduce){.live::before{animation:none}}
+  /* Live call */
+  .caller{display:flex;gap:14px;align-items:center;padding:12px 14px;background:var(--bg);border-radius:12px;margin-bottom:14px;flex-wrap:wrap}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:700}
+  .caller .meta{font-size:13px;color:var(--muted)}
+  .caller .timer{margin-left:auto;font-family:"Space Grotesk";font-size:22px;font-weight:700}
+  .transcript{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:4px}
+  .msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:14px}
+  .msg .who{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin-bottom:2px}
+  .msg.agent{background:var(--blue-soft);align-self:flex-start;border-top-left-radius:4px}
+  .msg.agent .who{color:var(--blue)}
+  .msg.user{background:#F1F2F4;align-self:flex-end;border-top-right-radius:4px}
+  .msg.user .who{color:var(--muted)}
+  .intent{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .intent > div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .intent .k{font-size:12px;color:var(--muted)}
+  .intent .v{font-weight:600}
+  .bar{height:6px;background:#E8EAEE;border-radius:9px;margin-top:6px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--green);border-radius:9px}
+  .call-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  /* Appointments */
+  .appts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .appts li{display:flex;gap:14px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+  .appts .time{font-family:"Space Grotesk";font-weight:700;width:56px}
+  .appts .who{font-weight:600}
+  .appts .what{font-size:13px;color:var(--muted)}
+  .tag{margin-left:auto;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+  .tag.ai{background:var(--blue-soft);color:var(--blue)}
+  .tag.manual{background:#F1F2F4;color:var(--muted)}
+  .tag.wait{background:var(--orange-soft);color:var(--orange)}
+  .tag.done{background:var(--green-soft);color:var(--green)}
+  /* Table */
+  .tbl-wrap{overflow-x:auto}
+  .t{width:100%;min-width:760px;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+  .t thead th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .t td,.t tbody th{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+  .t .small{font-size:13px;color:var(--muted)}
+  .link-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;min-height:36px;font-weight:600;cursor:pointer}
+  /* Intents */
+  .intents{display:flex;flex-direction:column;gap:12px}
+  .irow{display:grid;grid-template-columns:minmax(140px,1.2fr) 2fr 56px;gap:12px;align-items:center;font-size:14px}
+  .irow code{font-size:13px;background:var(--bg);padding:2px 8px;border-radius:6px}
+  .irow .b{height:10px;background:#E8EAEE;border-radius:9px;overflow:hidden}
+  .irow .b span{display:block;height:100%;background:var(--blue)}
+  .yaml{margin-top:16px;background:#12141A;color:#D7DBE5;border-radius:12px;padding:14px 16px;font:13px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+  .yaml .c{color:#8C93A3}.yaml .k{color:#9DB2FF}.yaml .s{color:#FFC48A}
+  /* Simulator */
+  .sim label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .sim .row{display:flex;gap:10px;flex-wrap:wrap}
+  .sim input[type=text]{flex:1 1 260px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+  .sim .out{margin-top:14px;border:1px dashed #C4C9D2;border-radius:12px;padding:14px;font-size:14px;display:grid;gap:8px}
+  .sim .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+  .sim .steps b{color:var(--ink);background:var(--bg);padding:3px 10px;border-radius:99px;font-weight:600}
+  .note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="brand"><span class="dot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>APEN Console</div>
+    <nav class="nav" aria-label="Main">
+      <a class="active" href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+      <a href="#live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Live calls</a>
+      <a href="#calls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Calls &amp; transcripts</a>
+      <a href="#callbacks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Callbacks <span class="count">5</span></a>
+      <a href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+      <a href="#intents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3v12M18 9v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6M18 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 15c0-4 12-2 12-6"/></svg>Intents &amp; routing</a>
+      <a href="#test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Test call</a>
+      <a href="#voice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice &amp; language</a>
+    </nav>
+    <div class="foot">Dental clinic — Paris 11<br>Agent line: +33 1 XX XX XX XX</div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="overview">
+    <header class="top">
+      <div>
+        <h1>Good afternoon, Dr. Martin</h1>
+        <div class="sub">Thursday 18 December · the agent has been answering since 00:00</div>
+      </div>
+      <div class="actions">
+        <span class="pill ok">Agent online · API OK</span>
+        <label class="note" for="lang" style="position:absolute;left:-9999px">Language</label>
+        <select id="lang"><option>EN</option><option>FR</option></select>
+        <a class="btn primary" href="#test"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Simulate a call</a>
+      </div>
+    </header>
+
+    <section class="kpis" aria-label="Today at a glance">
+      <div class="kpi"><div class="label">Calls answered</div><div class="value">42</div><div class="delta">0 missed · 6 after hours</div></div>
+      <div class="kpi"><div class="label">Appointments booked</div><div class="value">11</div><div class="delta">by the agent, no staff needed</div></div>
+      <div class="kpi"><div class="label">Callbacks to do</div><div class="value">5</div><div class="delta">summaries sent by email</div></div>
+      <div class="kpi"><div class="label">Transferred to staff</div><div class="value">7</div><div class="delta">urgent or complex requests</div></div>
+      <div class="kpi"><div class="label">Avg. call length</div><div class="value">1m 48s</div><div class="delta">from greeting to resolution</div></div>
+    </section>
+
+    <div class="grid">
+      <!-- Live call -->
+      <section class="panel" id="live" aria-labelledby="live-h">
+        <div class="panel-h"><h2 id="live-h">Live call</h2><span class="live">LIVE</span><a class="more" href="#calls">All calls</a></div>
+        <div class="caller">
+          <div class="avatar" aria-hidden="true">SL</div>
+          <div><b>Sophie L.</b><div class="meta">+33 6 •• •• 42 17 · returning patient · via Vapi</div></div>
+          <div class="timer" aria-label="Call duration">01:12</div>
+        </div>
+        <div class="transcript" aria-label="Live transcript (Whisper)">
+          <div class="msg agent"><span class="who">APEN agent</span>Hello, you've reached the clinic. How can I help you today?</div>
+          <div class="msg user"><span class="who">Caller</span>Hi, I'd like to book a cleaning, ideally next Tuesday afternoon.</div>
+          <div class="msg agent"><span class="who">APEN agent</span>Sure. I have Tuesday at 14:30 or 16:00 with Dr. Martin. Which one suits you?</div>
+          <div class="msg user"><span class="who">Caller</span>14:30 is perfect.</div>
+        </div>
+        <div class="intent" aria-label="What the agent understood">
+          <div><div class="k">Detected intent</div><div class="v">book_appointment</div></div>
+          <div><div class="k">Confidence</div><div class="v">0.94 · YAML rule</div><div class="bar"><span style="width:94%"></span></div></div>
+          <div><div class="k">Next action</div><div class="v">Hold Tue 14:30 in Google Calendar</div></div>
+        </div>
+        <div class="call-actions">
+          <button class="btn" type="button">Take over the call</button>
+          <button class="btn" type="button">Mute agent</button>
+        </div>
+      </section>
+
+      <!-- Today's appointments -->
+      <section class="panel" id="calendar" aria-labelledby="cal-h">
+        <div class="panel-h"><h2 id="cal-h">Today's appointments</h2><a class="more" href="#calendar">Open calendar</a></div>
+        <ul class="appts">
+          <li><span class="time">09:00</span><div><div class="who">Karim B.</div><div class="what">Check-up · 30 min</div></div><span class="tag manual">Front desk</span></li>
+          <li><span class="time">10:30</span><div><div class="who">Léa M.</div><div class="what">Cleaning · 45 min</div></div><span class="tag ai">Booked by agent</span></li>
+          <li><span class="time">13:00</span><div><div class="who">Thomas R.</div><div class="what">Filling · 60 min</div></div><span class="tag ai">Booked by agent</span></li>
+          <li><span class="time">15:15</span><div><div class="who">Amina K.</div><div class="what">Emergency pain · 30 min</div></div><span class="tag wait">Transferred</span></li>
+          <li><span class="time">17:00</span><div><div class="who">Hugo P.</div><div class="what">Follow-up · 20 min</div></div><span class="tag ai">Booked by agent</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- Callbacks -->
+    <section class="panel" id="callbacks" aria-labelledby="cb-h">
+      <div class="panel-h"><h2 id="cb-h">Callback queue</h2><span class="tag wait" style="margin-left:0">5 waiting</span><a class="more" href="#callbacks">See all</a></div>
+      <div class="tbl-wrap">
+        <table class="t">
+          <thead>
+            <tr><th scope="col" style="width:18%">Caller</th><th scope="col" style="width:40%">AI summary</th><th scope="col" style="width:16%">Intent</th><th scope="col" style="width:12%">Status</th><th scope="col" style="width:14%"><span style="position:absolute;left:-9999px">Action</span><br></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" style="text-align:left;font-weight:600">Marc D.<div class="small">11:42 · 2m 05s</div></th><td>Wants a quote for a crown; asks if insurance covers part of it. Prefers a call after 18:00.</td><td><span class="tag ai" style="margin:0">pricing_question</span></td><td><span class="tag wait" style="margin:0">To call</span></td><td><button class="link-btn" type="button">Call back</button></td></tr>
+            <tr><th scope="row" style="text-align:left;font-weight:600">Nadia S.<div class="small">12:10 · 1m 20s</div></th><td>Needs to move Friday's appointment; no free slot found that suits her.</td><td><span class="tag ai" style="margin:0">reschedule</span></td><td><span class="tag wait" style="margin:0">To call</span></td><td><button class="link-btn" type="button">Call back</button></td></tr>
+            <tr><th scope="row" style="text-align:left;font-weight:600">Julien V.<div class="small">13:37 · 0m 58s</div></th><td>Asked for his X-ray results to be sent to another dentist.</td><td><span class="tag ai" style="margin:0">admin_request</span></td><td><span class="tag done" style="margin:0">Done</span></td><td><button class="link-btn" type="button">Open</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid">
+      <!-- Intents & routing -->
+      <section class="panel" id="intents" aria-labelledby="in-h">
+        <div class="panel-h"><h2 id="in-h">Intents &amp; routing</h2><a class="more" href="#intents">Edit rules</a></div>
+        <div class="intents" aria-label="Today's calls by intent">
+          <div class="irow"><code>book_appointment</code><div class="b"><span style="width:45%"></span></div><span>19</span></div>
+          <div class="irow"><code>information</code><div class="b"><span style="width:24%"></span></div><span>10</span></div>
+          <div class="irow"><code>transfer_staff</code><div class="b"><span style="width:17%"></span></div><span>7</span></div>
+          <div class="irow"><code>callback</code><div class="b"><span style="width:12%"></span></div><span>5</span></div>
+          <div class="irow"><code>other (LLM fallback)</code><div class="b"><span style="width:2%"></span></div><span>1</span></div>
+        </div>
+<div class="yaml" aria-label="Routing rules (YAML)"><span class="c"># routing.yaml — rules run first, GPT is the fallback</span>
+<span class="k">book_appointment</span>:
+  <span class="k">keywords</span>: [<span class="s">"appointment"</span>, <span class="s">"book"</span>, <span class="s">"rendez-vous"</span>]
+  <span class="k">action</span>: <span class="s">calendar.propose_slots</span>
+<span class="k">transfer_staff</span>:
+  <span class="k">keywords</span>: [<span class="s">"pain"</span>, <span class="s">"urgent"</span>, <span class="s">"speak to"</span>]
+  <span class="k">action</span>: <span class="s">vapi.transfer(front_desk)</span>
+<span class="k">fallback</span>: <span class="s">llm.classify(gpt-4o-mini)</span></div>
+      </section>
+
+      <!-- Test call -->
+      <section class="panel sim" id="test" aria-labelledby="sim-h">
+        <div class="panel-h"><h2 id="sim-h">Simulate a call</h2></div>
+        <p class="note" style="margin:0 0 14px">Type what a caller would say, or upload a recording. The text goes through the same flow as a real call: transcribe → detect intent → act.</p>
+        <label for="sim-in">What the caller says</label>
+        <div class="row">
+          <input id="sim-in" type="text" value="I'd like to be called back about my invoice">
+          <button class="btn primary" type="button" id="sim-go">Run</button>
+          <button class="btn" type="button">Upload audio</button>
+        </div>
+        <div class="out" id="sim-out" aria-live="polite">
+          <div class="steps"><b>Transcribe</b>→<b>Detect intent</b>→<b>Act</b></div>
+          <div><span class="note">Intent</span><br><b id="sim-intent">callback</b> <span class="note" id="sim-src">· YAML rule</span></div>
+          <div><span class="note">What the agent does</span><br><span id="sim-action">Creates a callback, writes a summary and emails it to the clinic.</span></div>
+        </div>
+        <p class="note" style="margin:14px 0 0">Live test: call the Vapi number linked to this agent.</p>
+      </section>
+    </div>
+
+    <p class="note">Interface design for the APEN 24/7 voice reception agent · sample data for illustration.</p>
+  </main>
+</div>
+<script>
+  const rules = [
+    {intent:"book_appointment", words:["appointment","book","rendez","slot","cleaning"], action:"Proposes free slots from Google Calendar and books the one the caller picks."},
+    {intent:"transfer_staff", words:["pain","urgent","speak","human","emergency"], action:"Transfers the call to the front desk through Vapi."},
+    {intent:"callback", words:["call me","called back","callback","rappel"], action:"Creates a callback, writes a summary and emails it to the clinic."},
+    {intent:"information", words:["open","hours","price","address","where","when"], action:"Answers from the clinic's information, then asks if anything else is needed."}
+  ];
+  document.getElementById("sim-go").addEventListener("click", () => {
+    const t = document.getElementById("sim-in").value.toLowerCase();
+    const r = rules.find(r => r.words.some(w => t.includes(w)));
+    document.getElementById("sim-intent").textContent = r ? r.intent : "other";
+    document.getElementById("sim-src").textContent = r ? "· YAML rule" : "· LLM fallback (GPT)";
+    document.getElementById("sim-action").textContent = r ? r.action : "GPT classifies the request; if still unclear, the agent offers a callback.";
+  });
+</script>
+</body>
+</html>
