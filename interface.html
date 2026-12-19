@@ -108,10 +108,14 @@
   .sim label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
   .sim .row{display:flex;gap:10px;flex-wrap:wrap}
   .sim input[type=text]{flex:1 1 260px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
-  .sim .out{margin-top:14px;border:1px dashed #C4C9D2;border-radius:12px;padding:14px;font-size:14px;display:grid;gap:8px}
+  .sim .out{transition:background .3s;margin-top:14px;border:1px dashed #C4C9D2;border-radius:12px;padding:14px;font-size:14px;display:grid;gap:8px}
   .sim .steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
   .sim .steps b{color:var(--ink);background:var(--bg);padding:3px 10px;border-radius:99px;font-weight:600}
   .note{font-size:12px;color:var(--muted)}
+  .sim .out.flash{background:var(--blue-soft)}
+  .sim .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .sim .ex button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
+  .sim .ex button:hover{border-color:var(--blue);color:var(--blue)}
 </style>
 </head>
 <body>
@@ -238,14 +242,21 @@
         <p class="note" style="margin:0 0 14px">Type what a caller would say, or upload a recording. The text goes through the same flow as a real call: transcribe → detect intent → act.</p>
         <label for="sim-in">What the caller says</label>
         <div class="row">
-          <input id="sim-in" type="text" value="I'd like to be called back about my invoice">
+          <input id="sim-in" type="text" placeholder="e.g. I'd like an appointment on Tuesday / Je voudrais un rendez-vous">
           <button class="btn primary" type="button" id="sim-go">Run</button>
-          <button class="btn" type="button">Upload audio</button>
+          <button class="btn" type="button" id="sim-audio">Upload audio</button>
+        </div>
+        <div class="ex" aria-label="Examples">
+          <button type="button" data-t="I'd like to book an appointment next Tuesday">Book an appointment</button>
+          <button type="button" data-t="I have a lot of pain, it's urgent">Urgent pain</button>
+          <button type="button" data-t="Can you call me back about my invoice?">Callback</button>
+          <button type="button" data-t="What are your opening hours?">Opening hours</button>
+          <button type="button" data-t="Je voudrais prendre rendez-vous jeudi">En français</button>
         </div>
         <div class="out" id="sim-out" aria-live="polite">
           <div class="steps"><b>Transcribe</b>→<b>Detect intent</b>→<b>Act</b></div>
-          <div><span class="note">Intent</span><br><b id="sim-intent">callback</b> <span class="note" id="sim-src">· YAML rule</span></div>
-          <div><span class="note">What the agent does</span><br><span id="sim-action">Creates a callback, writes a summary and emails it to the clinic.</span></div>
+          <div><span class="note">Intent</span><br><b id="sim-intent">—</b> <span class="note" id="sim-src">Type a sentence and click Run</span></div>
+          <div><span class="note">What the agent does</span><br><span id="sim-action">—</span></div>
         </div>
         <p class="note" style="margin:14px 0 0">Live test: call the Vapi number linked to this agent.</p>
       </section>
@@ -255,19 +266,35 @@
   </main>
 </div>
 <script>
+{
   const rules = [
-    {intent:"book_appointment", words:["appointment","book","rendez","slot","cleaning"], action:"Proposes free slots from Google Calendar and books the one the caller picks."},
-    {intent:"transfer_staff", words:["pain","urgent","speak","human","emergency"], action:"Transfers the call to the front desk through Vapi."},
-    {intent:"callback", words:["call me","called back","callback","rappel"], action:"Creates a callback, writes a summary and emails it to the clinic."},
-    {intent:"information", words:["open","hours","price","address","where","when"], action:"Answers from the clinic's information, then asks if anything else is needed."}
+    {intent:"transfer_staff", words:["pain","urgent","emergency","speak to","talk to","human","someone","douleur","urgence","parler"], action:"Urgent or needs a person: the call is transferred to the front desk through Vapi."},
+    {intent:"callback", words:["call me","call back","called back","callback","ring me","rappel","rappeler"], action:"Creates a callback, writes a short AI summary and emails it to the clinic."},
+    {intent:"book_appointment", words:["appointment","book","slot","cleaning","check-up","rendez","rdv","réserver","reserver"], action:"Looks for free slots in Google Calendar, offers two, and books the one the caller picks."},
+    {intent:"information", words:["open","hours","price","cost","address","where","when","parking","horaire","ouvert","prix","tarif","adresse","où"], action:"Answers from the clinic's information, then asks if anything else is needed."}
   ];
-  document.getElementById("sim-go").addEventListener("click", () => {
-    const t = document.getElementById("sim-in").value.toLowerCase();
-    const r = rules.find(r => r.words.some(w => t.includes(w)));
-    document.getElementById("sim-intent").textContent = r ? r.intent : "other";
-    document.getElementById("sim-src").textContent = r ? "· YAML rule" : "· LLM fallback (GPT)";
-    document.getElementById("sim-action").textContent = r ? r.action : "GPT classifies the request; if still unclear, the agent offers a callback.";
-  });
+  const $ = id => document.getElementById(id);
+  const out = $("sim-out");
+  function run(){
+    const text = $("sim-in").value.trim();
+    if(!text){ $("sim-intent").textContent="—"; $("sim-src").textContent="Type a sentence first"; $("sim-action").textContent="—"; $("sim-in").focus(); return; }
+    $("sim-intent").textContent="…"; $("sim-src").textContent="Analysing"; $("sim-action").textContent="…";
+    out.classList.add("flash");
+    setTimeout(() => {
+      const t = text.toLowerCase();
+      let hit = null, word = "";
+      for (const r of rules){ const w = r.words.find(w => t.includes(w)); if (w){ hit = r; word = w.trim(); break; } }
+      $("sim-intent").textContent = hit ? hit.intent : "other";
+      $("sim-src").textContent = hit ? "· YAML rule (keyword \u201c" + word + "\u201d)" : "· no rule matched: LLM fallback (GPT)";
+      $("sim-action").textContent = hit ? hit.action : "GPT classifies the request; if it is still unclear, the agent offers a callback.";
+      out.classList.remove("flash");
+    }, 500);
+  }
+  $("sim-go").addEventListener("click", run);
+  $("sim-in").addEventListener("keydown", e => { if (e.key === "Enter") run(); });
+  document.querySelectorAll(".sim .ex button").forEach(b => b.addEventListener("click", () => { $("sim-in").value = b.dataset.t; run(); }));
+  $("sim-audio").addEventListener("click", () => { $("sim-intent").textContent="—"; $("sim-src").textContent="Audio upload"; $("sim-action").textContent="In the real product, the recording is transcribed by Whisper, then goes through the same steps. In this mock-up, type the sentence instead."; });
+}
 </script>
 </body>
 </html>
