@@ -2,7 +2,7 @@
 
 UML use case diagram and interface design for **APEN**, an AI voice agent that answers business calls 24/7: appointment booking, intent qualification, smart routing and callback summaries.
 
-**Dossier réalisé par :** Chaimaa TAHIRI, Fatine LOUDYI, Wissal SAAD, Céline ALLALI, Lina SERGHINI, Luisa FELIX SALLES
+**Dossier réalisé par :** Chaimaa TAHIRI, Wissal SAAD, Fatine LOUDYI, Céline ALLALI, Lina SERGHINI, Luisa FELIX SALLES
 
 **Page en ligne :** https://chaimaaatahiri1-123.github.io/apen-voice-agent/
 
